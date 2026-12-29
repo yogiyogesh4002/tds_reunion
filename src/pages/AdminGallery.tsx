@@ -146,7 +146,7 @@ export default function AdminGallery() {
       )}
       {drive?.ok && drive.name && (
         <p className="text-base text-navy-700">
-          Saving into your Google Drive folder: <strong>{drive.name}</strong>
+          Connected to your Google Drive folder. Photos are saved straight into it.
         </p>
       )}
 

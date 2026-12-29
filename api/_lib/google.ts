@@ -185,15 +185,32 @@ export async function trashFile(fileId: string): Promise<void> {
   if (!res.ok) throw new Error(`Drive delete failed (${res.status})`)
 }
 
-/** Confirms the configured folder exists and the token can see it. */
+/**
+ * Confirms Google is reachable and the folder accepts our queries.
+ *
+ * It deliberately does NOT read the folder's own metadata. Under the narrow
+ * `drive.file` scope the app may only see files it created, so asking for a
+ * folder the organiser made by hand always returns 404 — even though writing
+ * into that folder works perfectly. Listing is the honest test.
+ */
 export async function checkFolder(folderId: string): Promise<{ ok: boolean; name?: string; error?: string }> {
-  const res = await driveFetch(
-    `/files/${encodeURIComponent(folderId)}?fields=id,name,mimeType&supportsAllDrives=true`,
-  )
-  if (!res.ok) return { ok: false, error: `Drive returned ${res.status}` }
-  const json = (await res.json()) as { name: string; mimeType: string }
-  if (json.mimeType !== 'application/vnd.google-apps.folder') {
-    return { ok: false, error: 'That Drive ID is not a folder.' }
+  try {
+    await getAccessToken()
+  } catch {
+    return { ok: false, error: 'Google rejected the saved credentials. Run npm run google-token again.' }
   }
-  return { ok: true, name: json.name }
+
+  const params = new URLSearchParams({
+    q: `'${folderId}' in parents and trashed = false`,
+    fields: 'files(id)',
+    pageSize: '1',
+    supportsAllDrives: 'true',
+    includeItemsFromAllDrives: 'true',
+  })
+
+  const res = await driveFetch(`/files?${params}`)
+  if (!res.ok) {
+    return { ok: false, error: `Drive returned ${res.status} for that folder id.` }
+  }
+  return { ok: true, name: folderId }
 }
