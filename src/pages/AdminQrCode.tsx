@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Spinner } from '@/components/ui/Spinner'
 import { DownloadIcon } from '@/components/Icons'
+import { Logo } from '@/components/Logo'
 import { fetchEventSettings } from '@/lib/api'
 import type { EventSettings } from '@/lib/types'
 import { downloadBlob } from '@/lib/utils'
@@ -62,6 +63,8 @@ export default function AdminQrCode() {
         </p>
 
         <div className="mx-auto max-w-md rounded-3xl border-4 border-navy-900 bg-white p-6 text-center">
+          {/* Printed and put on a table, so it should look official. */}
+          <Logo size="md" plate={false} className="mx-auto mb-4 flex justify-center" />
           <p className="font-display text-2xl font-extrabold text-navy-900">
             {settings?.title ?? 'Our Get-Together Memories'}
           </p>

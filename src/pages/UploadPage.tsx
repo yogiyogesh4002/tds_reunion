@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { FullPageLoader } from '@/components/ui/Spinner'
 import { LanguageToggle } from '@/components/LanguageToggle'
+import { Logo } from '@/components/Logo'
 import { PhotoPreviewGrid } from '@/components/PhotoPreviewGrid'
 import { ProgressBar } from '@/components/ProgressBar'
 import { CameraIcon, CheckIcon, MicIcon, UploadIcon, WarningIcon } from '@/components/Icons'
@@ -228,6 +229,11 @@ export default function UploadPage() {
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
+
+      {/* Brand first, then the language choice, then the big title. */}
+      <div className="mb-5 flex justify-center">
+        <Logo size="lg" />
+      </div>
 
       <div className="mb-6 flex justify-center">
         <LanguageToggle />

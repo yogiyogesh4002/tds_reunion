@@ -208,3 +208,26 @@ test.describe('organiser area', () => {
     await expect(page.getByText(/organiser dashboard/i)).toHaveCount(0)
   })
 })
+
+test.describe('branding', () => {
+  test('the TDS Global logo loads on the guest page', async ({ page }) => {
+    await page.goto('/')
+    const logo = page.getByRole('img', { name: /TDS Global/i }).first()
+    await expect(logo).toBeVisible()
+
+    // A broken <img> is still "visible" to the DOM, so check it decoded.
+    const width = await logo.evaluate((el) => (el as HTMLImageElement).naturalWidth)
+    expect(width, 'logo file failed to load').toBeGreaterThan(0)
+  })
+
+  test('the logo appears on the printable QR card', async ({ page }) => {
+    await page.goto('/admin')
+    await page.getByRole('textbox', { name: 'Email' }).fill(ADMIN_EMAIL)
+    await page.getByRole('textbox', { name: 'Password' }).fill(ADMIN_PASSWORD)
+    await page.getByRole('button', { name: /sign in/i }).click()
+    await page.goto('/admin/qr')
+
+    await expect(page.getByRole('img', { name: /TDS Global/i }).first()).toBeVisible()
+    await expect(page.getByRole('img', { name: /QR code opening/i })).toBeVisible()
+  })
+})

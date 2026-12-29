@@ -2,6 +2,7 @@ import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { FullPageLoader } from '@/components/ui/Spinner'
 import { Button } from '@/components/ui/Button'
+import { Logo } from '@/components/Logo'
 import { cn } from '@/lib/utils'
 
 const links = [
@@ -22,9 +23,12 @@ export function AdminLayout() {
       <header className="border-b-4 border-navy-900 bg-navy-900 text-white">
         <div className="retro-stripe h-2 w-full" aria-hidden="true" />
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <div>
-            <p className="font-display text-2xl font-extrabold text-gold">Organiser dashboard</p>
-            <p className="text-base text-navy-100">{email}</p>
+          <div className="flex items-center gap-4">
+            <Logo size="sm" plate className="hidden px-3 py-2 sm:inline-flex" />
+            <div>
+              <p className="font-display text-2xl font-extrabold text-gold">Organiser dashboard</p>
+              <p className="text-base text-navy-100">{email}</p>
+            </div>
           </div>
           <Button size="sm" variant="ghost" onClick={() => void signOut()}>
             Sign out
