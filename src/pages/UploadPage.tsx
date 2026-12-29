@@ -12,7 +12,7 @@ import { isEventClosed, useEvent } from '@/hooks/useEvent'
 import { isAcceptedImage, MAX_INPUT_BYTES, ACCEPTED_MIME } from '@/lib/compress'
 import { uploadPhotos } from '@/lib/upload'
 import { photoUrl } from '@/lib/api'
-import { fileKey, formatDate } from '@/lib/utils'
+import { cn, fileKey, formatDate } from '@/lib/utils'
 import type { SelectedPhoto } from '@/lib/types'
 
 type Phase = 'picking' | 'uploading' | 'success' | 'partial'
@@ -190,7 +190,13 @@ export default function UploadPage() {
   const description = (lang === 'ta' && settings.description_ta) || settings.description
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-6 sm:px-6">
+    <div
+      className={cn(
+        'mx-auto w-full max-w-3xl px-4 pt-6 sm:px-6',
+        // Leave room for the fixed Send bar so it never covers the last card.
+        photos.length > 0 && !closed && phase !== 'success' ? 'pb-44' : 'pb-24',
+      )}
+    >
       <a href="#main" className="skip-link">
         {t('skipToMain')}
       </a>
@@ -364,15 +370,24 @@ export default function UploadPage() {
                   </Card>
                 )}
 
-                <Button
-                  fullWidth
-                  size="lg"
-                  disabled={busy}
-                  onClick={handleSend}
-                  className="sticky bottom-4 z-10"
-                >
-                  {busy ? t('sending') : phase === 'partial' ? t('retryButton') : t('sendButton')}
-                </Button>
+                {/*
+                  Fixed to the bottom of the screen, not sticky.
+                  Sticky only pins while a tall container scrolls past, so on a
+                  short page the button sat below the fold and the guest could
+                  not see how to send. The primary action must never require
+                  scrolling to find.
+                */}
+                <div className="fixed inset-x-0 bottom-0 z-30 border-t-4 border-navy-900 bg-cream/95 px-4 py-4 backdrop-blur-sm">
+                  <div className="mx-auto w-full max-w-3xl">
+                    <Button fullWidth size="lg" disabled={busy} onClick={handleSend}>
+                      {busy
+                        ? t('sending')
+                        : phase === 'partial'
+                          ? t('retryButton')
+                          : t('sendButton')}
+                    </Button>
+                  </div>
+                </div>
               </>
             )}
           </>
