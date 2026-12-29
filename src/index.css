@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-cream text-navy-900 font-sans text-base antialiased;
+    /* 80s sunset wash over the warm cream base */
+    background-image:
+      radial-gradient(120% 60% at 50% 0%, #FFE9B8 0%, rgba(255, 248, 236, 0) 60%),
+      radial-gradient(90% 50% at 100% 100%, #D8F0EF 0%, rgba(255, 248, 236, 0) 55%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  :lang(ta) {
+    @apply font-tamil;
+  }
+
+  /* Always-visible, thick focus ring — keyboard and switch users */
+  *:focus-visible {
+    @apply outline-none ring-4 ring-teal ring-offset-4 ring-offset-cream rounded-xl;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50
+           focus:rounded-xl focus:bg-navy focus:px-6 focus:py-4 focus:text-white;
+  }
+
+  /* 80s retro top stripe used on cards and headers */
+  .retro-stripe {
+    background: linear-gradient(
+      90deg,
+      #E8552F 0 20%,
+      #FFC20E 20% 45%,
+      #0F8A8D 45% 70%,
+      #0E2A5C 70% 100%
+    );
+  }
+}
