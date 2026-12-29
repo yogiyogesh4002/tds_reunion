@@ -46,57 +46,80 @@ export default function UploadPage() {
   const addFiles = useCallback(
     (fileList: FileList | null) => {
       if (!fileList || fileList.length === 0) return
+
+      /*
+        Copy out of the FileList right now, synchronously.
+
+        The <input> is reset (value = '') as soon as this handler returns, so
+        we must not read the list later. A FileList is live: once the input is
+        cleared it reports zero files, and anything deferred into a setState
+        updater — which React runs during the next render — would find it
+        empty and silently add nothing.
+
+        Everything below is therefore computed here, and state is set from the
+        finished result. State updaters stay pure, which also matters under
+        StrictMode, where React deliberately runs them twice.
+      */
+      const picked = Array.from(fileList)
       const problems: string[] = []
+      const additions: SelectedPhoto[] = []
+      const seen = new Set(photos.map((p) => fileKey(p.file)))
+      let total = photos.length
 
-      setPhotos((current) => {
-        const seen = new Set(current.map((p) => fileKey(p.file)))
-        const next = [...current]
-
-        for (const file of Array.from(fileList)) {
-          if (!isAcceptedImage(file)) {
-            problems.push(t('errNotImage', { name: file.name }))
-            continue
-          }
-          if (file.size > MAX_INPUT_BYTES) {
-            problems.push(t('errTooBig', { name: file.name }))
-            continue
-          }
-          const key = fileKey(file)
-          if (seen.has(key)) continue // same photo picked twice — silently ignore
-          if (next.length >= maxPhotos) {
-            problems.push(t('errTooMany', { n: maxPhotos }))
-            break
-          }
-          seen.add(key)
-          const previewUrl = URL.createObjectURL(file)
-          objectUrls.current.push(previewUrl)
-          next.push({ id: crypto.randomUUID(), file, previewUrl, status: 'ready', progress: 0 })
+      for (const file of picked) {
+        if (!isAcceptedImage(file)) {
+          problems.push(t('errNotImage', { name: file.name }))
+          continue
+        }
+        if (file.size > MAX_INPUT_BYTES) {
+          problems.push(t('errTooBig', { name: file.name }))
+          continue
         }
 
-        setAnnouncement(
-          next.length === 1 ? t('selectedCountOne') : t('selectedCountMany', { n: next.length }),
-        )
-        return next
-      })
+        const key = fileKey(file)
+        if (seen.has(key)) continue // same photo picked twice — silently ignore
+        if (total >= maxPhotos) {
+          problems.push(t('errTooMany', { n: maxPhotos }))
+          break
+        }
 
+        seen.add(key)
+        total++
+        const previewUrl = URL.createObjectURL(file)
+        objectUrls.current.push(previewUrl)
+        additions.push({
+          id: crypto.randomUUID(),
+          file,
+          previewUrl,
+          status: 'ready',
+          progress: 0,
+        })
+      }
+
+      if (additions.length > 0) {
+        setPhotos((current) => [...current, ...additions])
+      }
       setNotices(Array.from(new Set(problems)))
+      setAnnouncement(
+        total === 1 ? t('selectedCountOne') : t('selectedCountMany', { n: total }),
+      )
     },
-    [maxPhotos, t],
+    [photos, maxPhotos, t],
   )
 
   const removePhoto = useCallback(
     (id: string) => {
-      setPhotos((current) => {
-        const next = current.filter((p) => p.id !== id)
-        setAnnouncement(
-          `${t('removedPhoto')} ${
-            next.length === 1 ? t('selectedCountOne') : t('selectedCountMany', { n: next.length })
-          }`,
-        )
-        return next
-      })
+      // Announce from here, not from inside the updater: updaters must stay
+      // pure, and StrictMode runs them twice.
+      const remaining = photos.length - 1
+      setPhotos((current) => current.filter((p) => p.id !== id))
+      setAnnouncement(
+        `${t('removedPhoto')} ${
+          remaining === 1 ? t('selectedCountOne') : t('selectedCountMany', { n: remaining })
+        }`,
+      )
     },
-    [t],
+    [photos, t],
   )
 
   const overallProgress = useMemo(() => {
