@@ -224,8 +224,12 @@ test.describe('branding', () => {
     await page.goto('/admin')
     await page.getByRole('textbox', { name: 'Email' }).fill(ADMIN_EMAIL)
     await page.getByRole('textbox', { name: 'Password' }).fill(ADMIN_PASSWORD)
+    // Wait for the session to be established before navigating. Going
+    // straight to /admin/qr races the sign-in and bounces to the login page,
+    // which passes locally and fails against a slower deployment.
     await page.getByRole('button', { name: /sign in/i }).click()
-    await page.goto('/admin/qr')
+    await expect(page.getByText(/organiser dashboard/i)).toBeVisible()
+    await page.getByRole('link', { name: 'QR code' }).click()
 
     await expect(page.getByRole('img', { name: /TDS Global/i }).first()).toBeVisible()
     await expect(page.getByRole('img', { name: /QR code opening/i })).toBeVisible()
