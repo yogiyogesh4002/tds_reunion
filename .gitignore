@@ -12,3 +12,6 @@ npm-debug.log*
 
 *.tsbuildinfo
 node_modules/.tmp
+
+test-results
+playwright-report
